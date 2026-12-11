@@ -1,103 +1,107 @@
-# Vexor.AI 🤖 sparring partner 🥊
+<p align="center">
+  <a href="#run-locally">
+    <img src="docs/readme/hero.webp" alt="Vexor AI: the words Vexor AI and the line Paste a function, get a Jest suite that tries to break it, next to a screenshot of the dark home page, AI Code Sparring." width="100%">
+  </a>
+</p>
 
-> The simplest AI sparring partner for your code.
+<h1 align="center">Vexor AI</h1>
 
-Vexor.AI is an interactive web platform designed to act as your coding sparring partner. Paste your JavaScript functions, choose an AI personality, and instantly generate a comprehensive test suite using Jest. It helps challenge your logic, uncover edge cases, and improve code reliability – without complex setup.
+<p align="center">
+  <b>Paste a function, get a Jest suite that tries to break it.</b><br>
+  <a href="#run-locally"><b>Run it locally →</b></a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#limits">Limits</a>
+</p>
 
----
+<p align="center">
+  <img alt="Express + Groq" src="https://img.shields.io/badge/Express-Groq-a855f7?style=flat-square&labelColor=0a0a0a">
+  <img alt="Sandbox: isolated-vm" src="https://img.shields.io/badge/sandbox-isolated--vm-a855f7?style=flat-square&labelColor=0a0a0a">
+  <img alt="Status: archived project" src="https://img.shields.io/badge/status-kept_for_record-8a8f98?style=flat-square">
+</p>
 
-## 🎯 The Problem & Motivation
+<!-- product-summary:start -->
+Vexor AI is a web app that acts as a sparring partner for your code. You paste a JavaScript function, pick a reviewer personality, and get a Jest test suite that tries to break it, run inside an isolated sandbox. It also scores any website for performance, accessibility, best practices and SEO through Google PageSpeed Insights. It was built for hackathon-style deadlines, when edge cases are easy to miss, and is kept here as a record of that project.
+<!-- product-summary:end -->
 
-Writing thorough unit tests is essential for robust software, but it's often tedious and time-consuming. Developers, especially under pressure (like during hackathons or tight deadlines), can easily miss edge cases. Vexor.AI aims to automate the initial test creation process, providing instant feedback and diverse test scenarios, allowing developers to focus more on building features while still ensuring code quality.
+![Vexor AI: the dark home page with the title AI Code Sparring, the line Forging robust code. Conquering edge cases., and Start Sparring Now and Watch Demo buttons.](docs/readme/screenshot-main.webp)
 
----
+## What it does
 
-## ✨ Features
+| Feature | What you get |
+| --- | --- |
+| **Test generation** | Paste a JavaScript function and its name; get a Jest test suite in seconds from Groq (`llama-3.3-70b-versatile`). |
+| **Personalities** | Generate tests from different perspectives, such as Senior Engineer or QA Lead, to cover different angles. |
+| **Refactor and explain** | Ask for refactor suggestions or a plain explanation of the code. |
+| **Sandboxed runs** | Your code and the generated tests run in an `isolated-vm` sandbox with a **10**-second timeout. |
+| **Website analyzer** | Performance, accessibility, best practices and SEO scores for any URL via Google PageSpeed Insights. |
+| **Editor** | The Monaco Editor (the engine behind VS Code), in a permanent dark theme. |
 
-* **AI-Powered Test Generation**: Paste your JavaScript function and specify its name to get a Jest test suite in seconds.
-* **Multiple AI Personalities**: Generate tests from different perspectives (e.g., Senior Engineer, QA Lead) to cover various angles.
-* **Secure Code Execution**: User code and generated tests are run in a secure, isolated sandbox environment using `isolated-vm`.
-* **Website Performance Analyzer**: Get a quick overview of any website's performance, accessibility, best practices, and SEO scores using the Google PageSpeed Insights API.
-* **Interactive Code Editor**: Uses the Monaco Editor (the engine behind VS Code) for a familiar coding experience.
-* **Cyber-Space Dark Theme**: A permanent, futuristic dark mode.
+## Screens
 
----
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/screenshot-sparring.webp" alt="Sparring: function name and test personality fields, Generate Tests, Refactor Code and Explain Code actions, and side-by-side code and output editors."></td>
+    <td width="50%"><img src="docs/readme/screenshot-analyzer.webp" alt="Analyzer: a URL field and an Analyze button for a free performance, accessibility and SEO report."></td>
+  </tr>
+</table>
 
-## 🛠️ Tech Stack
+## Run locally
 
-* **Frontend**: HTML, Tailwind CSS, JavaScript, Monaco Editor
-* **Backend**: Node.js, Express.js
-* **AI**: Groq API (`llama-3.3-70b-versatile`) via `groq-sdk` library
-* **Code Sandbox**: `isolated-vm`
-* **Other APIs**: Google PageSpeed Insights
-* **Code Formatting**: Prettier
-* **Deployment**: Render (Backend)
+Needs Node.js 22 or newer.
 
----
+```bash
+git clone https://github.com/dhrma-tech/Vexor-AI.git
+cd Vexor-AI
+npm install
+```
 
-## 🚀 Getting Started
+Create a `.env` file in the root with your own keys (never commit it):
 
-### Prerequisites
+```bash
+GROQ_API_KEY=            # from console.groq.com/keys
+GOOGLE_PAGESPEED_API_KEY= # Google Cloud Console, with the PageSpeed Insights API enabled
+```
 
-* Node.js (v22.x or higher recommended)
-* npm (comes with Node.js)
+```bash
+npm run dev               # nodemon; or npm start
+```
 
-### Installation & Local Setup
+Then open http://localhost:3000. The server serves the frontend and the API (`/assert`, `/analyze`, `/pagespeed`, `/chat`, `/health`). Without `GROQ_API_KEY` it still starts and serves the pages, but every AI call fails.
 
-1.  **Clone the repository:**
-    ```bash
-    git clone [https://github.com/dhrma-tech/vexor.ai.git](https://github.com/dhrma-tech/vexor.ai.git) # Replace with your actual repo URL if different
-    cd vexor.ai
-    ```
+The frontend sends its API calls to the URL in `RENDER_URL` (`utils.js`), which points to the hosted backend. To use your local server instead, set it to `http://localhost:3000`.
 
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
+## How it works
 
-3.  **Set up environment variables:**
-    * Create a file named `.env` in the root directory.
-    * Add your API keys:
-        * `GROQ_API_KEY`: Get from [Groq Console](https://console.groq.com/keys).
-        * `GOOGLE_PAGESPEED_API_KEY`: Get from [Google Cloud Console](https://console.cloud.google.com/apis/credentials) (enable the PageSpeed Insights API).
+The browser app (`index.html`, `app.js`, `common.js` and the views in `views/`) sends your function to the Express server in [`server.js`](server.js). The server asks Groq for a test suite in the chosen personality's voice, with instructions to return only code and to ignore any instructions inside your code, then runs the function and tests together in an `isolated-vm` sandbox and returns the results.
 
-4.  **Run the application locally:**
-    ```bash
-    npm run dev
-    ```
-    This uses `nodemon` to automatically restart the server on changes. The server will start on `http://localhost:3000`. Open `index.html` in your browser to interact with the frontend.
+| Layer | Tech |
+| --- | --- |
+| Frontend | HTML, Tailwind CSS, JavaScript, Monaco Editor |
+| Backend | Node.js, Express |
+| AI | Groq API via `groq-sdk` |
+| Sandbox | `isolated-vm` |
+| Other APIs | Google PageSpeed Insights |
+| Deployment | Render (backend, `render.yaml`) |
 
----
+## Deploy
 
-## ☁️ Deployment
+1. Create a Web Service on Render and connect this repository (runtime Node 22, build `npm install`, start `node server.js`).
+2. Add `GROQ_API_KEY` and `GOOGLE_PAGESPEED_API_KEY` under Environment, then deploy.
+3. Deploy the static frontend files to a static host and point `RENDER_URL` in `utils.js` at your backend URL.
 
-This project is configured for easy deployment to **Render** for the backend.
+## Limits
 
-1.  **Create a new "Web Service"** on Render.
-2.  **Connect your GitHub repository.**
-3.  **Configure the service:**
-    * **Runtime:** Node
-    * **Build Command:** `npm install`
-    * **Start Command:** `node server.js`
-    * **Node Version:** 22 (or match your local version)
-4.  **Add Environment Variables:** Under the "Environment" tab, add your `GROQ_API_KEY` and `GOOGLE_PAGESPEED_API_KEY`.
-5.  **Deploy.**
-6.  **(Frontend)** Deploy your static frontend files (`index.html`, `app.js`, `style.css`) to a static host. Make sure the `RENDER_URL` constant in `utils.js` points to your deployed backend URL.
+- Kept for the record: not maintained and has no public frontend.
+- `package-lock.json` is out of sync with `package.json`, so `npm ci` fails; use `npm install`.
+- The backend is not optimised for many concurrent users.
+- Sandbox runs stop after 10 seconds.
+- The UI needs more work on small screens, and API error handling is coarse.
+- Ideas that were never built: more languages (Python, Java), a GitHub Actions integration, a VS Code extension, accounts and saved history.
 
----
+## Credits
 
-## 🚧 Current Status & Known Issues
+Built by **Dharmaraj Aparadh** ([@dhrma-tech](https://github.com/dhrma-tech)).
 
-* The backend isn't optimized for high concurrent loads.
-* The `isolated-vm` sandbox has a 10-second timeout.
-* The UI responsiveness might need further refinement on smaller devices.
-* Error handling for API calls could be more granular.
+## License
 
----
-
-## Future Ideas
-
-* Support for more languages (Python, Java, etc.).
-* Integration with GitHub Actions for automated testing on push.
-* VS Code Extension.
-* User accounts and saved history.
+No license has been chosen yet: all rights reserved until the owner adds one.
